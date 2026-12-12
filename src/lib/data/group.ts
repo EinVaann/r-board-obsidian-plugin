@@ -1,5 +1,5 @@
 import type { BoardItem, DateBucket, GroupColumnConfig, PropertyConfig } from '../../types/database';
-import { asArray, asBoolean, asDate, optionFor } from '../render/values';
+import { asArray, asBoolean, asDate, optionFor, parseLink } from '../render/values';
 import { formatDate, toText, type FValue } from '../formula/evaluate';
 import { formulaOverride } from './compute';
 import { referencedNames } from '../formula/tokenize';
@@ -96,7 +96,9 @@ function categoryOf(item: BoardItem, prop: PropertyConfig, bucket: DateBucket, t
       break;
   }
   const first = asArray(raw)[0];
-  return first === undefined ? null : { key: first, label: first };
+  if (first === undefined) return null;
+  // A wikilink reads as its alias / note name, not `[[Folder/Note|Note]]`.
+  return { key: first, label: /^!?\[\[.*\]\]$/.test(first.trim()) ? parseLink(first)!.text : first };
 }
 
 /** Every group an item falls in (a multi-select: one per value). Empty → []. */

@@ -34,7 +34,7 @@ export function chartSubtitle(chart: ChartConfig, properties: PropertyConfig[]):
   const what = chart.values.length ? `${AGG_WORD[chart.aggregate] ?? 'Count'} of ${chart.values.map(label).join(', ')}` : 'Count';
   const parts = [what];
   if (chart.x) parts.push(`by ${label(chart.x)}`);
-  if (chart.splitBy) parts.push(`${chart.stacked ? 'stacked' : 'split'} by ${label(chart.splitBy)}`);
+  if (chart.splitBy) parts.push(`${chart.stacked ? 'stacked' : 'grouped'} by ${label(chart.splitBy)}`);
   return parts.join(' · ');
 }
 

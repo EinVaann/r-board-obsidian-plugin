@@ -248,23 +248,27 @@ function ChartSettings({ config, view, edit }: TabProps) {
 
   return (
     <>
-      <SettingsCard icon="bar-chart-3" title="Chart" desc="What kind of chart, and what each bar, point or slice stands for.">
-        <Field label="Type">
-          <Segmented<ChartType>
-            value={chart.type}
-            options={[
-              { value: 'bar', label: 'Bar' },
-              { value: 'line', label: 'Line' },
-              { value: 'area', label: 'Area' },
-              { value: 'pie', label: 'Pie' },
-              { value: 'donut', label: 'Donut' },
-              { value: 'scatter', label: 'Scatter' },
-            ]}
-            onChange={(type) => set({ type })}
-          />
-        </Field>
+      <SettingsCard icon="bar-chart-3" title="Chart type">
+        <Segmented<ChartType>
+          value={chart.type}
+          options={[
+            { value: 'bar', label: 'Bar' },
+            { value: 'line', label: 'Line' },
+            { value: 'area', label: 'Area' },
+            { value: 'pie', label: 'Pie' },
+            { value: 'donut', label: 'Donut' },
+            { value: 'scatter', label: 'Scatter' },
+          ]}
+          onChange={(type) => set({ type })}
+        />
+      </SettingsCard>
+      <SettingsCard
+        icon={pie ? 'chart-pie' : 'move-right'}
+        title={pie ? 'Slices' : 'X axis'}
+        desc={pie ? 'One slice per value of this property.' : chart.type === 'scatter' ? 'A number or date property.' : 'One point per value of this property. None: one per item.'}
+      >
         <div className="rb-sched-grid">
-          <Field label={chart.type === 'scatter' ? 'X axis' : pie ? 'Slices' : 'Categories'} hint={chart.type === 'scatter' ? 'number or date' : 'none: one per item'}>
+          <Field label="Property">
             <Select value={chart.x ?? ''} options={[{ value: '', label: 'None (each item)' }, ...props.map(label)]} onChange={(v) => set({ x: v || null })} />
           </Field>
           {xProp && (xProp.type === 'date' || xProp.type === 'formula') && chart.type !== 'scatter' && (
@@ -283,14 +287,13 @@ function ChartSettings({ config, view, edit }: TabProps) {
               />
             </Field>
           )}
-          {!pie && (
-            <Field label="Split into series by" hint="one color per value">
-              <Select value={chart.splitBy ?? ''} options={[{ value: '', label: 'None' }, ...props.filter((p) => p.name !== chart.x).map(label)]} onChange={(v) => set({ splitBy: v || null })} />
-            </Field>
-          )}
         </div>
       </SettingsCard>
-      <SettingsCard icon="sigma" title={chart.type === 'scatter' ? 'Y axis' : 'Values'} desc={chart.type === 'scatter' ? 'A number property.' : 'Numbers to add up. None picked: count items.'}>
+      <SettingsCard
+        icon={pie ? 'sigma' : 'move-up'}
+        title={pie ? 'Value' : 'Y axis'}
+        desc={chart.type === 'scatter' ? 'A number property.' : 'Numbers to add up. None picked: count items.'}
+      >
         {numeric.length === 0 ? (
           <span className="rb-wizard-hint">No number properties.</span>
         ) : (
@@ -333,6 +336,15 @@ function ChartSettings({ config, view, edit }: TabProps) {
           </div>
         )}
       </SettingsCard>
+      {!pie && (
+        <SettingsCard icon="layers" title="Group by" desc={`One ${chart.type === 'bar' ? 'bar' : chart.type === 'scatter' ? 'color' : 'line'} per value of this property.`}>
+          <div className="rb-sched-grid">
+            <Field label="Property">
+              <Select value={chart.splitBy ?? ''} options={[{ value: '', label: 'None' }, ...props.filter((p) => p.name !== chart.x).map(label)]} onChange={(v) => set({ splitBy: v || null })} />
+            </Field>
+          </div>
+        </SettingsCard>
+      )}
       <SettingsCard icon="eye" title="Look" desc="Order, stacking and labels.">
         <div className="rb-sched-grid">
           {chart.type !== 'scatter' && (
