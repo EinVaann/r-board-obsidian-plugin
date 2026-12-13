@@ -114,6 +114,21 @@ export function ScheduleView({ config, view, all, viewIndex }: { config: Databas
     return d ? formatHours(d) : undefined;
   };
 
+  /** All hours logged per item, whatever the session type. */
+  const played = useMemo(() => {
+    const out = new Map<string, number>();
+    for (const s of sessions) if (s.item) out.set(s.item, (out.get(s.item) ?? 0) + s.hours);
+    return out;
+  }, [sessions]);
+
+  /** Played / estimate for a side game; just one of them when the other is missing. */
+  const sideDetail = (id: string): string | undefined => {
+    const p = played.get(id) ?? 0;
+    const d = stateOf.get(id)?.duration;
+    if (d) return `${formatHours(p)} / ${formatHours(d)}`;
+    return p > 0 ? `${formatHours(p)} played` : undefined;
+  };
+
   const lanesSection = sections.findIndex((s) => s.kind === 'lanes');
   const sectionOf = (id: string): number => {
     const item = itemOf(id);
@@ -368,7 +383,7 @@ export function ScheduleView({ config, view, all, viewIndex }: { config: Databas
               const item = itemOf(c.id);
               const section = sections[sectionOf(c.id)];
               const weekly = liveWeekly.get(c.id);
-              const hours = hoursDetail(c.id);
+              const hours = c.kind === 'side' ? sideDetail(c.id) : hoursDetail(c.id);
               return (
                 <div
                   key={c.id}
